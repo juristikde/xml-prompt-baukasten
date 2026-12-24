@@ -2752,43 +2752,7 @@
     position: relative;
   }
 
-  /* „XML umschalten“ (Desktop): KEIN Splitview mehr. Das Quelltext-Panel rückt (JS: _srcLayoutShow) in den Platz des
-     Detail-Editors und zeigt das gesamte XML des Prompts; die Grid-Spalten bleiben unverändert (eine Spalte). */
-  .layout.with-source { grid-template-columns: 1fr; }
-  .detail-col.xml-swapped { display: none; }
-  #sourcePanel.xml-swapped {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    margin: 0;
-    background: var(--paper-raised);
-  }
-  /* Monaco-Editor (optional, per Laufzeit geladen; sonst bleibt das Textfeld): füllt den Viewport, das Textfeld bleibt unsichtbar
-     im Layout (Maße/Fokus-Logik des vorhandenen Codes bleiben gültig). */
-  .monaco-host { position: absolute; inset: 0; min-width: 0; min-height: 0; }
-  /* CDATA in der XML-Ansicht: Klammern <![CDATA[ und ]]> kräftig violett hinterlegt, Inhalt dezent (Monaco-Dekorationen + Overlay des Textfelds) */
-  .monaco-host .pb-cdata-block { background: rgba(109, 76, 200, 0.08); }
-  .monaco-host .pb-cdata-delim { background: rgba(109, 76, 200, 0.30); border-radius: 3px; }
-  .monaco-host .pb-cdata-delim-text { color: #3d2a85 !important; font-weight: 600; }
-  .syn-cdata { background: rgba(109, 76, 200, 0.08); }
-  .syn-cdata .syn-cdata-delim { background: rgba(109, 76, 200, 0.30); color: #3d2a85; font-weight: 600; border-radius: 3px; }
-  #btnCdataToggle[aria-pressed="true"] { background: rgba(109, 76, 200, 0.16); border-color: rgba(109, 76, 200, 0.65); color: #3d2a85; }
-  /* Der globale Reset der App (* { box-sizing: border-box }) wirkt sonst in Monaco hinein: Der Tooltip-Inhalt (.hover-contents, 16 px Padding)
-     verliert dadurch Breite, „Close (Escape)“ bricht auf zwei Zeilen um, der Tooltip wird 44 statt 25 px hoch, ragt über den Schließen-Button
-     der Fundleiste und fängt den Klick ab. Monaco ist für content-box entworfen und setzt border-box dort, wo es das braucht (eigene,
-     spezifischere Selektoren gewinnen weiterhin: .monaco-host * hat nur Spezifität 0,1,0 und steht VOR Monacos später geladenem CSS). */
-  .monaco-host, .monaco-host *, .monaco-host *::before, .monaco-host *::after { box-sizing: content-box; }
-  /* KEINE Hover-Tooltips im Editor (Nutzerwunsch, v. a. bei Strg/Cmd+F): Sie waren zweizeilig, ragten über den Schließen-Button der Fundleiste
-     und fingen den Klick ab. Die Button-Tooltips von Monaco („Close (Escape)“ usw.) sind .workbench-hover; ausgeblendet wird nur dieser Typ
-     (der Wrapper nur dort, wo er einen Tooltip enthält – Kontextmenüs benutzen denselben Wrapper-Typ und bleiben unberührt). */
-  .monaco-host .workbench-hover-container,
-  .monaco-host .workbench-hover,
-  .monaco-host .context-view.monaco-component:has(.workbench-hover-container) { display: none !important; }
-  .source-editor-viewport.monaco-active > #sourceText { opacity: 0; pointer-events: none; }
-  .source-editor-viewport.monaco-active > #sourceHighlight { display: none !important; }
+  .layout.with-source { grid-template-columns: 1.5fr 1fr; }
 
   .panel {
     background: var(--paper-raised);
@@ -5656,7 +5620,7 @@
         </div>
         <button type="button" class="btn" id="btnLanguage" aria-haspopup="true" aria-expanded="false">Deutsch</button>
         <button class="btn" id="btnValidate" data-i18n="toolbar.protocol">Protokoll</button>
-        <button class="btn" id="btnToggleSource" aria-pressed="false" data-i18n="toolbar.toggleXml">XML umschalten</button>
+        <button class="btn" id="btnToggleSource" data-i18n="toolbar.showXml">XML anzeigen</button>
         <a class="btn" id="btnLibrary" href="https://juristikde.github.io/xml-prompt-bibliothek/" target="_blank" rel="noopener" data-i18n="toolbar.library">Bibliothek</a>
       </div>
 
@@ -5668,7 +5632,7 @@
               <button type="button" class="opt-item" id="optWarnings" role="menuitem" data-i18n="settings.title">Einstellungen</button>
               <button type="button" class="opt-item" id="optLanguage" role="menuitem" data-i18n="toolbar.language">Sprache</button>
               <button type="button" class="opt-item" id="optValidate" role="menuitem" data-i18n="toolbar.protocol">Protokoll</button>
-              <button type="button" class="opt-item" id="optToggleSource" role="menuitem" aria-pressed="false" data-i18n="toolbar.toggleXml">XML umschalten</button>
+              <button type="button" class="opt-item" id="optToggleSource" role="menuitem" data-i18n="toolbar.showXml">XML anzeigen</button>
               <div class="opt-sep"></div>
               <a class="opt-item" id="optLibrary" role="menuitem" href="https://juristikde.github.io/xml-prompt-bibliothek/" target="_blank" rel="noopener" data-i18n="toolbar.library">Bibliothek</a>
             </div>
@@ -5968,7 +5932,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   /* <?xml version="1.x" [encoding="…"] [standalone="yes|no"] ?> – Inhalt zwischen 'xml' und '?>' */
-  var XML_DECL = /^\s+version\s*=\s*("1\.[0-9]+"|'1\.[0-9]+')(\s+encoding\s*=\s*("[A-Za-z][A-Za-z0-9._-]*"|'[A-Za-z][A-Za-z0-9._-]*'))?(\s+standalone\s*=\s*("(yes|no)"|'(yes|no)'))?\s*$/;
+  var XML_DECL = /^\s+version\s*=\s*("1\.[0-9]*"|'1\.[0-9]*')(\s+encoding\s*=\s*("[A-Za-z][A-Za-z0-9._-]*"|'[A-Za-z][A-Za-z0-9._-]*'))?(\s+standalone\s*=\s*("(yes|no)"|'(yes|no)'))?\s*$/;
   /* Unzulässige XML-Zeichen: C0-Steuerzeichen außer \t \n \r, U+FFFE/FFFF, einzelne Surrogate.
      Gruppe 1 (optional) fängt das Zeichen VOR einem einzelnen Low-Surrogat, damit der Offset stimmt. */
   var BAD_CHAR = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/;
@@ -6299,7 +6263,6 @@
   // @ts-check
   /* §OPT-15 §LAZY-TABS: Boot-Messung Script-Start → erster render(). */
   const _bootT0 = performance.now();
-  var _monBootHash = String(location.hash || ''); /* Monaco-Konfiguration (#monaco=false, #monacoBase=…) – writeHashState() würde sie verwerfen */
 
   /* =========================================================================
    * §RELIABILITY-FOUNDATION: Fehler sichtbar + Thresholds zentral
@@ -6668,11 +6631,6 @@
     'outline.filterAria': { de: 'Struktur durchsuchen', en: 'Search structure' },
     'outline.filterAriaContent': { de: 'Struktur und Inhalt durchsuchen', en: 'Search structure and content' },
     'search.clearAria': { de: 'Eingabe löschen', en: 'Clear input' },
-    'toolbar.toggleXml': { de: 'XML umschalten', en: 'Toggle XML' },
-    'source.cdataToggle': { de: 'CDATA', en: 'CDATA' },
-    'source.cdataToggleTitle': { de: 'Tag am Cursor auf CDATA umschalten', en: 'Toggle CDATA for the tag at the cursor' },
-    'source.cdataNone': { de: 'Kein Textfeld', en: 'No text field' },
-    'source.cdataGuard': { de: 'CDATA-Klammer geschützt', en: 'CDATA delimiter protected' },
     'outline.filter': { de: 'Filter', en: 'Filter' },
     'outline.filterTitle': { de: 'Struktur filtern', en: 'Filter structure' },
     'outline.filterPanelTitle': { de: 'Filter', en: 'Filter' },
@@ -8128,7 +8086,6 @@
       updateSourceFromTree();
       updateSourceDirtyIndicator();
       updateSourceHeadTools();
-      _monEnsure();
     }
     clearSheetTimer();
     ensureDetailParent();
@@ -8649,9 +8606,7 @@
     return {
       type: 'snapshot',
       tabId: activeTabId, /* Phase 1: Undo nur im gleichen Tab anwenden */
-      /* Mit ORIGINAL-IDs: Ältere Undo-Einträge (delete/insert/move …) verweisen per ID auf Knoten dieses Baums. Mit neuen
-         IDs (cloneTree) liefen sie nach einem Snapshot-Undo ins Leere oder trafen Knoten mit zufällig gleicher ID. */
-      tree: cloneTreeKeepIds(S.tree),
+      tree: cloneTree(S.tree),
       selectedId: S.selectedId,
       idCounter: S.idCounter
     };
@@ -8826,10 +8781,9 @@
     /* direction: 'undo' | 'redo' – für invertierbare Patches */
     if(!entry) return false;
     if(entry.type === 'snapshot' || !entry.type){
-      S.tree = cloneTreeKeepIds(entry.tree);      /* Original-IDs: entry.tree bleibt unangetastet (Undo/Redo-Pingpong), Auswahl bleibt gültig */
+      S.tree = cloneTree(entry.tree);
       S.selectedId = entry.selectedId;
-      S.idCounter = Math.max(S.idCounter || 1, entry.idCounter || 1); /* nie senken */
-      ensureIdCounterAbove(S.tree);
+      S.idCounter = entry.idCounter;
       return false;
     }
     ensureNodeIndex();
@@ -8997,10 +8951,9 @@
     }
     /* Unbekannter Typ → Fallback wenn vorhanden */
     if(entry.tree){
-      S.tree = cloneTreeKeepIds(entry.tree);
+      S.tree = cloneTree(entry.tree);
       S.selectedId = entry.selectedId;
-      S.idCounter = Math.max(S.idCounter || 1, entry.idCounter || 1);
-      ensureIdCounterAbove(S.tree);
+      S.idCounter = entry.idCounter;
     }
   }
 
@@ -9603,21 +9556,6 @@
     return c;
   }
 
-  function cloneTreeKeepIds(nodes){
-    const list = nodes || [];
-    const out = new Array(list.length);
-    for(let i = 0; i < list.length; i++) out[i] = cloneNodeKeepIds(list[i]);
-    return out;
-  }
-  /* Zähler NIE senken und immer über die höchste im Baum vergebene ID heben. Hintergrund: Der Snapshot-Undo setzte
-     S.idCounter auf den älteren Snapshot-Stand zurück, obwohl der wiederhergestellte Baum (cloneTree) neue, höhere
-     IDs bekommen hatte → Zähler < höchste ID → neue Knoten bekamen IDs, die im selben Baum schon existierten
-     (doppelte IDs → ID-basierte Operationen/Flat-Patches trafen den falschen Knoten). */
-  function ensureIdCounterAbove(tree){
-    let max = 0;
-    (function w(a){ for(let i = 0; i < a.length; i++){ const m = /^n(\d+)$/.exec(a[i].id); if(m){ const v = +m[1]; if(v > max) max = v; } if(a[i].children && a[i].children.length) w(a[i].children); } })(tree || []);
-    if((S.idCounter || 1) <= max) S.idCounter = max + 1;
-  }
   function cloneTree(nodes){
     const list = nodes || [];
     const out = new Array(list.length);
@@ -12313,48 +12251,18 @@
     return mStr + '*10^' + exp;
   }
 
-  /* Zeichenzahl = vom Menschen wahrgenommene Zeichen (Grapheme-Cluster), NICHT UTF-16-Einheiten.
-     Vorher: überall `.length` → ein Emoji zählte 2, die Familie 👨‍👩‍👧 zählte 8, eine Flagge 4 (🇩🇪 = 2 Regional Indicators à 2),
-     ein 'e' + kombinierender Akzent 2, 𠮷 zählte 2. Gemessen: Anzeige == UTF-16-Länge == Länge der Zwischenablage, also
-     konsistent, aber in der falschen Einheit.
-     Schnellpfad: Text, der nur aus Zeichen ohne Extend/SpacingMark/ZWJ/Emoji/Regional-Indicator besteht (ASCII, Latin, Griechisch,
-     Kyrillisch, übliche Satzzeichen, €, CJK-Ideogramme), hat genau .length Grapheme (je ~1 ms/MB, früher Abbruch beim ersten
-     Sonderzeichen). Sonst Intl.Segmenter (~50 ms/MB); ohne Intl.Segmenter: Codepunkte. Bewusst konservative Liste: lieber
-     einmal zu oft den exakten Segmenter nehmen als falsch zählen. '\r' fehlt absichtlich (CRLF ist EIN Grapheme). */
-  const _CC_NON_PLAIN = /[^\t\n\u0020-\u007E\u00A0-\u02FF\u0370-\u03FF\u0400-\u0482\u048A-\u052F\u2010-\u2027\u2030-\u205E\u20AC\u4E00-\u9FFF]/;
-  let _ccSeg;                                   /* undefined = noch nicht versucht, null = nicht verfügbar */
-  const _ccMemo = { small: { s: null, n: 0 }, big: { s: null, n: 0 } };
-  function countChars(s){
-    if(!s) return 0;
-    const m = s.length >= 100000 ? _ccMemo.big : _ccMemo.small;
-    if(m.s === s) return m.n;
-    let n;
-    if(!_CC_NON_PLAIN.test(s)){ n = s.length; }
-    else {
-      if(_ccSeg === undefined){
-        try { _ccSeg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null; }
-        catch(_){ _ccSeg = null; }
-      }
-      n = 0;
-      if(_ccSeg){ for(const _ of _ccSeg.segment(s)) n++; }
-      else { for(const _ of s) n++; }          /* Rückfall: Unicode-Codepunkte */
-    }
-    m.s = s; m.n = n;
-    return n;
-  }
-
   function updateResultCharCount(cachedText){
     const el = document.getElementById('resultCharCount');
     if(!el) return;
     if(showCharacterCountResult){
       let len;
       if(cachedText != null){
-        len = countChars(cachedText);
+        len = cachedText.length;
       } else if(_sourceCacheText != null && !_sourceDirtyNodeIds){
         /* Warmer Cache → kein Serialize */
-        len = countChars(_sourceCacheText);
+        len = _sourceCacheText.length;
       } else {
-        len = countChars(getCopyResultText());
+        len = getCopyResultText().length;
       }
       el.textContent = formatResultCharCount(len);
     } else {
@@ -12879,22 +12787,8 @@
   const OUTLINE_VIRTUAL_BUFFER_MAX = 24;
   let OUTLINE_VIRTUAL_BUFFER = OUTLINE_VIRTUAL_BUFFER_BASE;
 
-  /* Selbstheilung (nur aktiver Baum): Der Index-Aufbau läuft ohnehin O(n) bei jeder Strukturänderung/jedem Tab-Wechsel und
-     erkennt dabei kostenlos (1) eine ID, die zum zweiten Mal vorkommt, und (2) einen idCounter, der nicht über der höchsten
-     vergebenen ID liegt. Beides führte zu ID-basierten Fehlzuordnungen (falscher Knoten, falsche Flat-Position). Doppelte
-     Knoten bekommen eine frische ID, der Zähler wird gehoben; jeder Fall wird gezählt/gemeldet, damit die Heilung keine
-     Ursache verdeckt (Tests verlangen _idHealCount === 0). */
-  let _idHealCount = 0;
-  function _idNum(id){ return (typeof id === 'string' && id.length > 1 && id.charCodeAt(0) === 110) ? (+id.slice(1) || 0) : 0; }
-  function _scanMaxId(tree){
-    let max = 0;
-    (function w(a){ for(let i = 0; i < a.length; i++){ const v = _idNum(a[i].id); if(v > max) max = v; if(a[i].children && a[i].children.length) w(a[i].children); } })(tree || []);
-    return max;
-  }
   function rebuildNodeIndex(nodes){
     _pfMark('rebuildNodeIndex');
-    const _heal = !!(nodes && nodes === S.tree);
-    let _healed = 0, _maxNum = 0, _scanned = false;
     nodeIndex = new Map();
     flatVisibleRows = [];
     _cachedNodeCount = 0;
@@ -12920,15 +12814,6 @@
       for(let i = 0; i < list.length; i++){
         const n = list[i];
         _cachedNodeCount++;
-        if(_heal){
-          if(nodeIndex.has(n.id)){
-            /* Erste Doppelung: Zähler ZUERST über die höchste ID im GANZEN Baum heben (einmaliger O(n)-Scan, nur im Fehlerfall),
-               sonst könnte uid() eine bereits vergebene ID liefern. */
-            if(!_scanned){ _scanned = true; const m = _scanMaxId(nodes); if((S.idCounter || 1) <= m) S.idCounter = m + 1; }
-            n.id = uid(); _healed++;
-          }
-          const _num = _idNum(n.id); if(_num > _maxNum) _maxNum = _num;
-        }
         const ent = {
           node: n, parent: parent, arr: list, index: i, depth: depth,
           prevSibling: i > 0 ? list[i - 1] : null,
@@ -12964,10 +12849,6 @@
       }
       return c;
     })(nodes || [], null, 0, true, -1);
-    if(_heal){
-      if((S.idCounter || 1) <= _maxNum){ S.idCounter = _maxNum + 1; _idHealCount++; _reportError('integrity', new Error('idCounter <= höchste ID'), { maxId: _maxNum }, 'warn'); }
-      if(_healed){ _idHealCount += _healed; _reportError('integrity', new Error('doppelte Knoten-IDs repariert'), { count: _healed }, 'warn'); }
-    }
     if(F && coRoot){
       _flatStoreMap.set(coRoot, {
         snap: {
@@ -16422,7 +16303,6 @@
   }
 
   function openFindReplace(textarea, opts){
-    if(textarea === sourceText && _monState.active && _monState.openFind){ _monState.openFind(); return; } /* Monaco: eingebautes Suchen */
     if(!textarea) return;
     opts = opts || {};
     const focusFind = opts.focusFind === true; /* nur bei Ctrl/Cmd+F */
@@ -16538,7 +16418,6 @@
       btnGesamt.title = sourceGesamtMode ? t('Einzelnen Tab-XML anzeigen', 'source.tabXmlTitle') : t('Gesamt-Config aller Tabs anzeigen', 'source.gesamtTitleBtn');
       btnGesamt.textContent = sourceGesamtMode ? t('Tab-XML', 'source.tabXml') : t('Gesamt', 'source.gesamt');
       btnGesamt.onclick = () => toggleGesamtMode();
-      tools.appendChild(_cdCreateToggleButton());   /* „CDATA“: links von „Gesamt“ */
       tools.appendChild(btnGesamt);
 
       const btnFind = document.createElement('button');
@@ -16572,7 +16451,6 @@
       btnGesamt.title = sourceGesamtMode ? t('Einzelnen Tab-XML anzeigen', 'source.tabXmlTitle') : t('Gesamt-Config aller Tabs anzeigen', 'source.gesamtTitleBtn');
       btnGesamt.textContent = sourceGesamtMode ? t('Tab-XML', 'source.tabXml') : t('Gesamt', 'source.gesamt');
       btnGesamt.onclick = () => toggleGesamtMode();
-      tools.appendChild(_cdCreateToggleButton());   /* „CDATA“: links von „Gesamt“ */
       tools.appendChild(btnGesamt);
     }
   }
@@ -19689,7 +19567,6 @@
   const SOURCE_DOM_DEFER_NODES = 2500;
 
   function _sourceShouldDeferDom(textLen){
-    if(_monState.active) return false; /* Monaco virtualisiert die Zeilen: Schreiben ist billig, kein Aufschieben nötig */
     if(textLen >= SOURCE_DOM_DEFER_CHARS) return true;
     try { if(getCachedNodeCount() >= SOURCE_DOM_DEFER_NODES) return true; } catch(_){ _reportError('catch', _); }
     return !!(typeof hugeMode !== 'undefined' && hugeMode);
@@ -19778,8 +19655,6 @@
   /* Read-your-writes: JEDES Lesen von sourceText.value (Übernehmen, Validieren, Kopieren, M13 …) holt einen
      ausstehenden Write vorher nach; JEDES Setzen von außen verwirft ihn (Tab-Wechsel, Einfügen, Config laden) –
      er darf nie einen neueren Inhalt überschreiben. */
-  /* Monaco-Brücke (Modul 48): Zustand früh anlegen, damit der value-Zugriff schon beim Laden gefahrlos ist (keine TDZ). */
-  var _monState = { active: false, failed: false, loading: null, mon: null, editor: null, model: null, host: null, applying: false, progSel: false, home: null, disposers: [], getText: null, setTextFromApp: null, openFind: null, cfg: null };
   function _installSourceValueIntercept(){
     try {
       if(!sourceText || sourceText.__valueIntercepted) return;
@@ -19787,10 +19662,9 @@
       if(!d || !d.get || !d.set) return;
       Object.defineProperty(sourceText, 'value', {
         configurable: true, enumerable: d.enumerable,
-        get: function(){ if(_monState.active) return _monState.getText(); if(_sourceDomPending) flushSourceDomWrite(); return d.get.call(this); },
+        get: function(){ if(_sourceDomPending) flushSourceDomWrite(); return d.get.call(this); },
         set: function(v){
           if(_sourceDomPending){ _sourceDomPending = null; _sourceDomWriteSeq++; debounceCancel('sourceDomWrite'); }
-          if(_monState.active){ _monState.setTextFromApp(v); return; }
           d.set.call(this, v);
         }
       });
@@ -21018,7 +20892,6 @@
 
   /* ===== XML-Quellpanel ===== */
   function applySourceWrap(){
-    if(_monState.active) _monApplyWrap();
     sourceText.classList.toggle('wrap-on', xmlCodeLineWrap);
     _sourceLineHeightCache = 0; /* Line-Height kann sich mit Wrap ändern */
     /* §SYNTAX-HIGHLIGHT: Wrap-Klasse auch aufs Overlay; Viewport-Mode hängt an wrap-off */
@@ -21134,8 +21007,7 @@
       if(src.charCodeAt(i) === 60 && src.substr(i, 9) === '<![CDATA['){
         const end = src.indexOf(']]>', i + 9);
         const stop = end < 0 ? len : Math.min(len, end + 3);
-        const closed = end >= 0;
-        out.push('<span class="syn-cdata"><span class="syn-cdata-delim">&lt;![CDATA[</span>', escXml(src.slice(i + 9, closed ? stop - 3 : stop)), closed ? '<span class="syn-cdata-delim">]]&gt;</span>' : '', '</span>');
+        out.push('<span class="syn-cdata">', escXml(src.slice(i, stop)), '</span>');
         i = stop;
         continue;
       }
@@ -21247,7 +21119,6 @@
   }
 
   function applySyntaxHighlight(){
-    if(_monState.active){ _monApplyHighlight(); return; } /* Monaco hat eigene Syntaxfärbung; das Overlay bleibt aus */
     const pre = document.getElementById('sourceHighlight');
     const wrap = document.getElementById('sourceEditorWrap');
     if(!pre || !wrap) return;
@@ -21604,12 +21475,11 @@
   window.addEventListener('pageshow', _flashRestoreOverdue);
   window.addEventListener('focus', _flashRestoreOverdue);
   function setSourceLabels(open){
-    /* „XML umschalten“: feste Beschriftung, der Zustand steht in aria-pressed (statt Anzeigen/Ausblenden-Wechsel) */
-    const label = t('XML umschalten', 'toolbar.toggleXml');
+    const label = open ? t('XML ausblenden', 'toolbar.hideXml') : t('XML anzeigen', 'toolbar.showXml');
     const desk = document.getElementById('btnToggleSource');
     const mob = document.getElementById('optToggleSource');
-    if(desk){ desk.textContent = label; desk.setAttribute('aria-pressed', open ? 'true' : 'false'); }
-    if(mob){ mob.textContent = label; mob.setAttribute('aria-pressed', open ? 'true' : 'false'); }
+    if(desk) desk.textContent = label;
+    if(mob) mob.textContent = label;
   }
 
   function toggleSourcePanel(){
@@ -21636,9 +21506,13 @@
     sourcePanel.style.pointerEvents = '';
     const showing = sourcePanel.style.display !== 'none' && sourcePanel.style.display !== '';
     if(showing){
-      _srcLayoutHide();
+      sourcePanel.style.display = 'none';
+      layout.classList.remove('with-source');
+      setSourceLabels(false);
     } else {
-      _srcLayoutShow();
+      sourcePanel.style.display = 'flex';
+      layout.classList.add('with-source');
+      setSourceLabels(true);
       sourceGesamtMode = false;
       updateSourcePanelTitle();
       markSourceDomUrgent(3000); /* Panel soeben bewusst geöffnet → Text zeitnah anzeigen */
@@ -21652,7 +21526,6 @@
         });
       }
       updateSourceHeadTools();
-      _monEnsure();
     }
     /* §OUTLINE-LAYOUT-REPAINT (§74): Grid-Geometrie hat sich geändert –
        virtuelles Outline-Fenster im nächsten Frame neu malen (verhindert
@@ -22631,12 +22504,12 @@
     if(!stack) return;
     const meter = stack.querySelector('.detail-field-charcount');
     const selMeter = stack.querySelector('.detail-field-selcount');
-    if(meter) meter.textContent = formatResultCharCount(countChars(getEditorValue(el)));   /* nur Anzeige: Grapheme statt UTF-16 */
+    if(meter) meter.textContent = formatResultCharCount(getEditorValue(el).length);
     if(selMeter){
       let n = 0;
       try {
         const sel = getEditorSelection(el);
-        n = countChars(getEditorValue(el).slice(Math.min(sel.start || 0, sel.end || 0), Math.max(sel.start || 0, sel.end || 0)));   /* nur Anzeige */
+        n = Math.abs((sel.end || 0) - (sel.start || 0));
       } catch(_){ n = 0; }
       if(n >= 1){
         selMeter.hidden = false;
@@ -23266,7 +23139,9 @@
   document.getElementById('btnSourceClose').onclick = () => {
     if(isMobileLayout()) closeSheet(false);
     else {
-      _srcLayoutHide();
+      sourcePanel.style.display = 'none';
+      layout.classList.remove('with-source');
+      setSourceLabels(false);
       /* §OUTLINE-LAYOUT-REPAINT (§74) */
       repaintOutlineAfterLayout();
     }
@@ -23324,7 +23199,6 @@
 
   window.addEventListener('resize', () => {
     captureScrollPositions();
-    if(isMobileLayout()) _srcRestoreHome(); /* Desktop → Mobil: Quelltext-Panel zurück an seinen Platz (Blatt-Logik erwartet ihn dort) */
     if(!isMobileLayout()){
       closeSheet(true);
       if(sourcePanel.style.display !== 'none' && !layout.classList.contains('with-source')){
@@ -26214,543 +26088,6 @@
     }
   }
 
-  /* ===== §MONACO-BRÜCKE =====================================================================================
-     „XML umschalten“: Die XML-Gesamtsicht ersetzt (Desktop) den Detail-Editor statt als zweite Spalte daneben zu stehen
-     (kein Splitview). Als Editor dient – wenn verfügbar – der Monaco-Editor, der erst beim ersten Öffnen per Laufzeit-API
-     (AMD-Loader von einem CDN oder einem selbst gehosteten Pfad) geladen wird. Ist er nicht ladbar (offline, blockiert,
-     Zeitüberschreitung, Fehler), bleibt das vorhandene Textfeld unverändert in Betrieb.
-
-     Aufbau: Das Textfeld #sourceText bleibt die Schnittstelle des restlichen Codes. Ist Monaco aktiv, leitet eine Brücke
-     value / Auswahl / Scrollen / Fokus / Ereignisse auf Monaco um (siehe _installSourceValueIntercept in Modul 26 für
-     value). Dadurch laufen Übernehmen, Dirty-Erkennung, Cursor→Baum, Validierungs-Markierung, Zeichenzahl usw. unverändert.
-
-     Konfiguration (nur URL-Hash bzw. localStorage, keine neue Oberfläche):
-       #monaco=false          Monaco nie laden (Textfeld)           localStorage pb_monaco = 'off' wirkt ebenso
-       #monacoBase=<Pfad/URL> selbst gehostetes monaco-editor/min/vs statt CDN (offline / Firmennetz)
-     Sicherheit: Version fest gepinnt, loader.js mit SRI; die Chunks lädt der AMD-Loader ohne SRI (Grenze des Verfahrens).
-     Nur var/function auf oberster Ebene: Funktionen können vor der Auswertung dieses Moduls aufgerufen werden (Start).  */
-
-  /* Konstanten als Funktion (hoisted): beim Start kann das Panel schon geöffnet werden, bevor dieses Modul ausgewertet ist. */
-  function _monK(){
-    return {
-      version: '0.55.1',
-      base: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs',
-      sri: 'sha384-jwxunh5pHKFzi60XobDcwOM7qnk4lSGpdBU/hNn9pUGp+ZUpaHJqadNLRF2k+jPu',
-      worker: 'assets/editor.worker-Be8ye1pW.js',
-      timeoutMs: 12000
-    };
-  }
-
-  function _monCfg(){
-    if(_monState.cfg) return _monState.cfg;
-    var h = String(_monBootHash || '');
-    var off = /[#&;]monaco=(false|0|off|no)(?:[&;]|$)/i.test(h);
-    try { if(localStorage.getItem('pb_monaco') === 'off') off = true; } catch(_){ /* localStorage nicht verfügbar */ }
-    var m = /[#&;]monacoBase=([^&;]+)/.exec(h), base = '';
-    if(m){ try { base = decodeURIComponent(m[1]).replace(/\/+$/, ''); } catch(_){ base = ''; } }
-    _monState.cfg = { enabled: !off, base: base || _monK().base, custom: !!base };
-    return _monState.cfg;
-  }
-
-  /* ---------- Layout: Quelltext ersetzt den Detail-Editor (Desktop) ---------- */
-  function _srcRestoreHome(){
-    var dc = document.getElementById('detailCol');
-    if(dc) dc.classList.remove('xml-swapped');
-    sourcePanel.classList.remove('xml-swapped');
-    var home = _monState.home;
-    if(home && home.parent && sourcePanel.parentNode !== home.parent){
-      var next = (home.next && home.next.parentNode === home.parent) ? home.next : null;
-      home.parent.insertBefore(sourcePanel, next);
-    }
-  }
-  function _srcLayoutShow(){
-    sourcePanel.style.display = 'flex';
-    layout.classList.add('with-source');
-    var sb = document.getElementById('splitBody'), dc = document.getElementById('detailCol');
-    if(sb && dc && !isMobileLayout()){
-      if(!_monState.home) _monState.home = { parent: sourcePanel.parentNode, next: sourcePanel.nextSibling };
-      sb.appendChild(sourcePanel);
-      sourcePanel.classList.add('xml-swapped');
-      dc.classList.add('xml-swapped');
-    }
-    setSourceLabels(true);
-  }
-  function _srcLayoutHide(){
-    sourcePanel.style.display = 'none';
-    layout.classList.remove('with-source');
-    _srcRestoreHome();
-    setSourceLabels(false);
-  }
-
-  /* ---------- Laden (nur bei Bedarf) ---------- */
-  function _monLoad(cfg){
-    if(window.monaco && window.monaco.editor) return Promise.resolve(window.monaco);
-    if(_monState.loading) return _monState.loading;
-    _monState.loading = new Promise(function(resolve, reject){
-      var done = false, timer = null;
-      function fail(e){ if(done) return; done = true; clearTimeout(timer); reject(e instanceof Error ? e : new Error(String(e))); }
-      function ok(m){ if(done) return; done = true; clearTimeout(timer); resolve(m); }
-      timer = setTimeout(function(){ fail(new Error('Monaco: Zeitüberschreitung beim Laden')); }, _monK().timeoutMs);
-      try {
-        var base = new URL(cfg.base, location.href).href.replace(/\/+$/, '');
-        if(!document.getElementById('monacoCss')){
-          var l = document.createElement('link'); l.id = 'monacoCss'; l.rel = 'stylesheet'; l.href = base + '/editor/editor.main.css';
-          document.head.appendChild(l);
-        }
-        /* Worker: klassisches IIFE-Skript → über einen Blob-Worker mit importScripts (cross-origin-tauglich) */
-        self.MonacoEnvironment = {
-          getWorker: function(){
-            var url = base + '/' + _monK().worker;
-            var blob = new Blob(['importScripts(' + JSON.stringify(url) + ');'], { type: 'text/javascript' });
-            return new Worker(URL.createObjectURL(blob));
-          }
-        };
-        var s = document.createElement('script');
-        s.src = base + '/loader.js'; s.async = true;
-        if(!cfg.custom){ s.integrity = _monK().sri; s.crossOrigin = 'anonymous'; }
-        s.onerror = function(){ fail(new Error('Monaco: loader.js nicht ladbar')); };
-        s.onload = function(){
-          try {
-            window.require.config({ paths: { vs: base } });
-            window.require(['vs/editor/editor.main'], function(){ ok(window.monaco); }, function(err){ fail(err || new Error('Monaco: editor.main nicht ladbar')); });
-          } catch(e){ fail(e); }
-        };
-        document.head.appendChild(s);
-      } catch(e){ fail(e); }
-    });
-    _monState.loading.catch(function(){ _monState.loading = null; });
-    return _monState.loading;
-  }
-
-  /* ---------- Textabgleich (Anwendung → Monaco): kleinste Änderung, Cursor/Scroll bleiben ---------- */
-  function _monSetText(next){
-    var st = _monState, model = st.model, cur = model.getValue();
-    if(cur === next) return;
-    st.applying = true;
-    try {
-      var max = Math.min(cur.length, next.length), a = 0, b = 0;
-      while(a < max && cur.charCodeAt(a) === next.charCodeAt(a)) a++;
-      while(b < max - a && cur.charCodeAt(cur.length - 1 - b) === next.charCodeAt(next.length - 1 - b)) b++;
-      /* Ersatzpaare nicht zerschneiden */
-      if(a > 0){ var c = cur.charCodeAt(a - 1); if(c >= 0xD800 && c <= 0xDBFF) a--; }
-      if(b > 0){ var d = cur.charCodeAt(cur.length - b); if(d >= 0xDC00 && d <= 0xDFFF) b--; }
-      var p1 = model.getPositionAt(a), p2 = model.getPositionAt(cur.length - b);
-      model.applyEdits([{ range: new st.mon.Range(p1.lineNumber, p1.column, p2.lineNumber, p2.column), text: next.slice(a, next.length - b), forceMoveMarkers: false }]);
-      if(model.getValue() !== next) model.setValue(next);   /* Sicherheitsnetz: Ergebnis muss exakt sein */
-    } catch(e){
-      try { model.setValue(next); } catch(_){ _reportError('monaco-settext', _, {}, 'warn'); }
-    } finally { st.applying = false; }
-  }
-
-  function _monApplyWrap(){
-    var st = _monState; if(!st.active) return;
-    try { st.editor.updateOptions({ wordWrap: xmlCodeLineWrap ? 'on' : 'off' }); } catch(_){ _reportError('monaco-wrap', _, {}, 'warn'); }
-  }
-  function _monApplyHighlight(){
-    var st = _monState; if(!st.active) return;
-    try { st.mon.editor.setModelLanguage(st.model, syntaxHighlight ? 'xml' : 'plaintext'); } catch(_){ _reportError('monaco-lang', _, {}, 'warn'); }
-    var pre = document.getElementById('sourceHighlight'); if(pre) pre.hidden = true;
-  }
-
-  /* ---------- Brücke: sourceText-Schnittstelle → Monaco ---------- */
-  function _monDefine(el, name, getter, setter){
-    try { Object.defineProperty(el, name, { configurable: true, enumerable: true, get: getter, set: setter || function(){} }); } catch(_){ /* nicht definierbar */ }
-  }
-  function _monBridge(on){
-    var el = sourceText, st = _monState;
-    var names = ['scrollTop', 'scrollLeft', 'scrollHeight', 'selectionStart', 'selectionEnd'];
-    if(!on){
-      names.forEach(function(n){ try { delete el[n]; } catch(_){ /* ignorieren */ } });
-      try { delete el.setSelectionRange; delete el.focus; } catch(_){ /* ignorieren */ }
-      return;
-    }
-    var ed = st.editor, mod = st.model, mon = st.mon;
-    _monDefine(el, 'scrollTop', function(){ return ed.getScrollTop(); }, function(v){ ed.setScrollTop(+v || 0); });
-    _monDefine(el, 'scrollLeft', function(){ return ed.getScrollLeft(); }, function(v){ ed.setScrollLeft(+v || 0); });
-    _monDefine(el, 'scrollHeight', function(){ return ed.getScrollHeight(); });
-    _monDefine(el, 'selectionStart', function(){ var s = ed.getSelection(); return s ? mod.getOffsetAt({ lineNumber: s.startLineNumber, column: s.startColumn }) : 0; });
-    _monDefine(el, 'selectionEnd', function(){ var s = ed.getSelection(); return s ? mod.getOffsetAt({ lineNumber: s.endLineNumber, column: s.endColumn }) : 0; });
-    el.setSelectionRange = function(a, b){
-      st.progSel = true;
-      try {
-        var p1 = mod.getPositionAt(+a || 0), p2 = mod.getPositionAt(+b || 0);
-        var r = new mon.Range(p1.lineNumber, p1.column, p2.lineNumber, p2.column);
-        ed.setSelection(r);
-        ed.revealRangeInCenterIfOutsideViewport(r);
-      } catch(_){ _reportError('monaco-sel', _, {}, 'warn'); }
-      setTimeout(function(){ st.progSel = false; }, 0);
-    };
-    el.focus = function(){ try { ed.focus(); } catch(_){ /* ignorieren */ } };
-  }
-  function _monFire(type, init){
-    try {
-      var ev = (init && init.key !== undefined) ? new KeyboardEvent(type, Object.assign({ bubbles: true }, init)) : new Event(type, { bubbles: true });
-      sourceText.dispatchEvent(ev);
-    } catch(_){ /* ignorieren */ }
-  }
-
-  /* ---------- Einhängen / Aushängen ---------- */
-  function _monMount(monaco){
-    var st = _monState;
-    if(st.active || !sourceText) return;
-    var viewport = sourceText.parentNode;
-    if(!viewport) return;
-    var host = document.createElement('div');
-    host.className = 'monaco-host';
-    viewport.appendChild(host);
-    var initial = sourceText.value;                                    /* Textfeld-Stand (Getter greift noch nicht) */
-    var model = monaco.editor.createModel(initial, syntaxHighlight ? 'xml' : 'plaintext');
-    model.setEOL(monaco.editor.EndOfLineSequence.LF);
-    var editor = monaco.editor.create(host, {
-      model: model, theme: 'vs', automaticLayout: true,
-      minimap: { enabled: false }, scrollBeyondLastLine: false,
-      wordWrap: xmlCodeLineWrap ? 'on' : 'off', lineNumbers: 'on', glyphMargin: false, folding: true,
-      renderWhitespace: 'none', tabSize: 2, insertSpaces: true, fontSize: 13,
-      fontFamily: (window.getComputedStyle(sourceText).fontFamily || 'monospace'),
-      quickSuggestions: false, suggestOnTriggerCharacters: false, wordBasedSuggestions: 'off', parameterHints: { enabled: false },
-      links: false, occurrencesHighlight: 'off', padding: { top: 8, bottom: 8 }, fixedOverflowWidgets: true,
-      hover: { enabled: false },                                       /* keine Hover-Tooltips (Nutzerwunsch) */
-      ariaLabel: t('XML-Code', 'source.title')
-    });
-    st.mon = monaco; st.editor = editor; st.model = model; st.host = host; st.applying = false; st.progSel = false;
-    st.getText = function(){ return model.getValue(); };
-    st.setTextFromApp = function(v){ _monSetText(String(v)); };
-    st.openFind = function(){ try { editor.focus(); editor.getAction('actions.find').run(); } catch(_){ _reportError('monaco-find', _, {}, 'warn'); } };
-    st.disposers = [
-      editor.onDidChangeModelContent(function(){ if(!st.applying) _monFire('input'); }),
-      editor.onDidChangeCursorSelection(function(e){
-        if(st.progSel || st.applying) return;
-        _monFire('select');
-        /* Cursor→Baum nur bei bewusster Navigation (Klick/Pfeiltasten), nicht beim Tippen (reason NotSet) */
-        if(e && e.reason === 3 && (e.source === 'mouse' || e.source === 'keyboard')) _monFire('mouseup');
-      }),
-      /* Fokus auf Ebene des GANZEN Editors (Text + Fundleiste + Kontextmenü), nicht nur des Eingabefelds: Mit onDidBlurEditorText meldete der
-         Rechtsklick „Quelltext hat den Fokus verloren“ ans Textfeld, die App reagierte darauf mit einem Refokussieren und Monaco schloss sein
-         Kontextmenü sofort wieder (Fokus-Verlust des Fensters). Das Menü und die Fundleiste liegen im Editor-DOM → Fokus bleibt „im Editor“. */
-      editor.onDidFocusEditorWidget(function(){ _monFire('focus'); }),
-      editor.onDidBlurEditorWidget(function(){
-        _monFire('blur');
-        /* Beim Textfeld verliert der Fokus schon beim mousedown, VOR der Aktualisierung durch den Klick (z. B. Auswahl in der Tag-Liste). Monacos Fokus-
-           Verfolger meldet das Verlassen etwas später: die Aktualisierung wurde dann übersprungen (S.sourceFocused war noch true). Hier nachholen –
-           außer der Nutzer hat im Quelltext etwas geändert (dann bleibt sein Text, wie beim Textfeld). */
-        try { if(!getSourceDirty()) scheduleSourceFromTree(); } catch(_){ _reportError('monaco-blur', _, {}, 'warn'); }
-      }),
-      editor.onDidScrollChange(function(){ _monFire('scroll'); })
-    ];
-    sourceText.setAttribute('aria-hidden', 'true'); sourceText.tabIndex = -1;
-    viewport.classList.add('monaco-active');
-    st.active = true;                                                  /* ab hier greift die value-Brücke */
-    _monBridge(true);
-    var pre = document.getElementById('sourceHighlight'); if(pre) pre.hidden = true;
-    sourceText.classList.remove('syn-active');
-    try { editor.layout(); } catch(_){ /* ignorieren */ }
-    try { _cdMonAttach(); } catch(_){ _reportError('monaco-cdata', _, {}, 'warn'); }   /* CDATA: Hinterlegung + Klammerschutz */
-    try { if(typeof refreshSourceCount === 'function') refreshSourceCount(); } catch(_){ _reportError('monaco-count', _, {}, 'warn'); }
-  }
-
-  function _monUnmount(reason){
-    var st = _monState;
-    if(!st.active) return;
-    var text = ''; try { text = st.model.getValue(); } catch(_){ text = ''; }
-    try { _cdMonDetach(); } catch(_){ /* ignorieren */ }
-    _monBridge(false);
-    st.active = false;
-    try { st.disposers.forEach(function(d){ try { d.dispose(); } catch(_){ /* ignorieren */ } }); } catch(_){ /* ignorieren */ }
-    try { st.editor.dispose(); st.model.dispose(); } catch(_){ /* ignorieren */ }
-    if(st.host && st.host.parentNode) st.host.parentNode.removeChild(st.host);
-    st.editor = st.model = st.host = null; st.disposers = [];
-    var viewport = sourceText.parentNode; if(viewport) viewport.classList.remove('monaco-active');
-    sourceText.removeAttribute('aria-hidden'); sourceText.tabIndex = 0;
-    sourceText.value = text;                                           /* Text zurück ins Textfeld (Setter → natives value) */
-    try { applySyntaxHighlight(); } catch(_){ /* ignorieren */ }
-    _reportError('monaco-unmount', new Error(String(reason || 'unmount')), {}, 'warn');
-  }
-
-  /* ---------- Einstieg: beim Öffnen des Quelltext-Panels (Desktop-Umschalten, Mobil-Blatt) ---------- */
-  function _monEnsure(){
-    var cfg = _monCfg();
-    if(!cfg.enabled || _monState.failed || !sourceText) return;
-    if(_monState.active){ try { _monState.editor.layout(); } catch(_){ /* ignorieren */ } return; }
-    _monLoad(cfg).then(function(monaco){
-      try { _monMount(monaco); }
-      catch(e){ _monState.failed = true; _monUnmount('Mount-Fehler'); _reportError('monaco-mount', e, {}, 'warn'); }
-    }, function(e){
-      _monState.failed = true;                                          /* Fallback: Textfeld bleibt (kein erneuter Versuch in dieser Sitzung) */
-      _reportError('monaco-load', e, { base: cfg.base }, 'warn');
-    });
-  }
-  /* ===== §QUELLTEXT-CDATA ====================================================================================
-     Button „CDATA“ in der Kopfleiste der XML-Ansicht (links von „Gesamt“): schaltet den TAG am Cursor auf CDATA um – wie der
-     CDATA-Schalter in der normalen Ansicht – statt Text an der Cursorposition einzufügen.
-       • Cursor in einem Blatt-Tag (Start-Tag, Inhalt oder End-Tag): nicht CDATA → sein gesamter Text wird zu CDATA (Entities werden
-         dabei aufgelöst, der Inhalt bleibt gleich; ein enthaltenes „]]>“ wird korrekt geteilt); CDATA → zurück zu normalem Text
-         (& < > werden maskiert).  • Auswahl über mehrere Blatt-Tags: alle gemeinsam (ist einer noch kein CDATA → alle an, sonst alle aus).
-       • Kein Blatt-Tag am Cursor (Container, außerhalb): nichts, der Button meldet kurz „Kein Textfeld“.
-     Der Button zeigt per aria-pressed, ob der Tag am Cursor CDATA ist.
-     Darstellung: <![CDATA[ und ]]> sind kräftig violett hinterlegt, der CDATA-Inhalt dezent (Monaco: Dekorationen; Textfeld: Overlay).
-     Schutz: Eine Änderung, die nur EINEN TEIL einer Klammer trifft (Backspace hinter <![CDATA[, Entf vor ]]>, Tippen/Einfügen mitten in der
-     Klammer), wird sofort zurückgenommen. Erlaubt bleibt: den ganzen CDATA-Block markieren und löschen, den Inhalt ändern, davor/dahinter
-     tippen. Monaco: nach der Änderung anhand der alten Koordinaten (e.changes) geprüft → deckt Tastatur, Einfügen, Drag&Drop, Ersetzen und
-     Mehrfach-Cursor ab; Textfeld-Fallback: beforeinput.
-     Reine Funktionen (kein DOM): _cdScan, cdataToggleEdit, cdataStateAt, cdataSpans, cdGuardDamaged → getestet in tools/cdata-test.py.
-     Nur function/var auf oberster Ebene (Aufruf aus früheren Modulen möglich).  */
-
-  var _cdInternal = false;      /* eigene Bearbeitung läuft: Schutz überspringen */
-
-  var CD_RE = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<![^>]*>|<\/([^\s>]+)\s*>|<([A-Za-z_:][^\s\/>]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
-
-  /* Tolerantes Scannen (kein Parser): Elemente (mit Start-/Endtag-Positionen), CDATA-Blöcke, übrige Markup-Token. */
-  function _cdScan(text){
-    var els = [], cdatas = [], stack = [], m, re = new RegExp(CD_RE.source, 'g');
-    while((m = re.exec(text)) !== null){
-      var tok = m[0], s = m.index, e = s + tok.length, top = stack.length ? stack[stack.length - 1] : null, c1 = tok.charCodeAt(1);
-      if(c1 === 33){                                                    /* <! */
-        if(tok.charCodeAt(2) === 91 && tok.slice(0, 9) === '<![CDATA['){
-          var cd = { s: s, e: e }; cdatas.push(cd); if(top) top.cds.push(cd);
-        } else if(top) top.other = true;                                /* Kommentar / DOCTYPE */
-      } else if(c1 === 63){ if(top) top.other = true; }                 /* <? PI */
-      else if(c1 === 47){                                               /* </name> */
-        var k = stack.length - 1;
-        while(k >= 0 && stack[k].name !== m[1]) k--;
-        if(k >= 0){ var el = stack[k]; el.eStart = s; el.eEnd = e; el.closed = true; stack.length = k; }
-      } else {                                                          /* <name …> */
-        var node = { name: m[2], sStart: s, sEnd: e, selfClosing: m[4] === '/', eStart: -1, eEnd: -1, closed: false, kids: 0, other: false, cds: [] };
-        if(top) top.kids++;
-        els.push(node);
-        if(node.selfClosing){ node.closed = true; node.eStart = e; node.eEnd = e; } else stack.push(node);
-      }
-    }
-    return { els: els, cdatas: cdatas };
-  }
-
-  function _cdDecode(s){
-    return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|lt|gt|amp|quot|apos);/g, function(all, ent){
-      if(ent === 'lt') return '<'; if(ent === 'gt') return '>'; if(ent === 'amp') return '&'; if(ent === 'quot') return '"'; if(ent === 'apos') return "'";
-      var cp = ent.charAt(1) === 'x' ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
-      if(!(cp > 0 && cp <= 0x10FFFF) || (cp >= 0xD800 && cp <= 0xDFFF)) return all;
-      try { return String.fromCodePoint(cp); } catch(_){ return all; }
-    });
-  }
-  function _cdEscape(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function _cdWrap(raw){ return '<![CDATA[' + raw.split(']]>').join(']]]]><![CDATA[>') + ']]>'; }
-  function _cdNormalize(raw){
-    if(raw.indexOf('\n') < 0) return raw;
-    try { if(typeof dedentText === 'function') return dedentText(raw); } catch(_){ /* Rückfall */ }
-    return raw.replace(/^[ \t]*\n/, '').replace(/\n[ \t]*$/, '');
-  }
-
-  function _cdLeaf(el){ return el.closed && el.kids === 0 && !el.other; }
-  /* „CDATA“ = der Inhalt besteht NUR aus CDATA-Abschnitten (einer oder mehrere, z. B. durch „]]>“ geteilt) plus höchstens Leerraum */
-  function _cdLeafIsOn(text, el){
-    if(!el.cds.length) return false;
-    var rest = '', pos = el.sEnd;
-    for(var i = 0; i < el.cds.length; i++){ rest += text.slice(pos, el.cds[i].s); pos = el.cds[i].e; }
-    rest += text.slice(pos, el.eStart);
-    return /^\s*$/.test(rest);
-  }
-  /* Ersetzung für einen Blatt-Tag: target 'on' | 'off' → { from, to, insert, caretRel } */
-  function _cdLeafEdit(text, el, target){
-    if(target === 'on'){
-      if(el.selfClosing){
-        var tm = /\s*\/>$/.exec(text.slice(el.sStart, el.sEnd)), cut = tm ? tm[0].length : 2;
-        return { from: el.sEnd - cut, to: el.sEnd, insert: '>' + _cdWrap('') + '</' + el.name + '>', caretRel: 1 + 9 };
-      }
-      var raw = '', pos = el.sEnd;
-      for(var i = 0; i < el.cds.length; i++){
-        raw += _cdDecode(text.slice(pos, el.cds[i].s)) + text.slice(el.cds[i].s + 9, el.cds[i].e - 3);
-        pos = el.cds[i].e;
-      }
-      raw += _cdDecode(text.slice(pos, el.eStart));
-      var wrapped = _cdWrap(_cdNormalize(raw));
-      return { from: el.sEnd, to: el.eStart, insert: wrapped, caretRel: wrapped.length - 3 };
-    }
-    var all = '';
-    for(var j = 0; j < el.cds.length; j++) all += text.slice(el.cds[j].s + 9, el.cds[j].e - 3);
-    var esc = _cdEscape(all);
-    return { from: el.sEnd, to: el.eStart, insert: esc, caretRel: esc.length };
-  }
-
-  /* Blatt-Tags, auf die sich ein Umschalten bezieht: Cursor → innerster Blatt-Tag (inkl. Tag-Rahmen), Auswahl → alle überschnittenen. */
-  function _cdTargets(sc, a, b){
-    var out = [], i, el;
-    if(a === b){
-      var best = null;
-      for(i = 0; i < sc.els.length; i++){ el = sc.els[i]; if(el.closed && el.sStart < a && a <= el.eEnd) best = el; }   /* innerster = letzter passender */
-      if(best && _cdLeaf(best)) out.push(best);
-    } else {
-      for(i = 0; i < sc.els.length; i++){ el = sc.els[i]; if(_cdLeaf(el) && el.sStart < b && el.eEnd > a) out.push(el); }
-    }
-    return out;
-  }
-
-  /* 'on' | 'off' | 'none' für Cursor/Auswahl (Zustand des Buttons) */
-  function cdataStateAt(text, a, b){
-    if(a > b){ var t = a; a = b; b = t; }
-    var sc = _cdScan(text), tg = _cdTargets(sc, a, b);
-    if(!tg.length) return 'none';
-    for(var i = 0; i < tg.length; i++) if(!_cdLeafIsOn(text, tg[i])) return 'off';
-    return 'on';
-  }
-
-  /* Umschalten: { kind:'none' } oder { kind:'toggle', target, from, to, insert, caret, count } */
-  function cdataToggleEdit(text, a, b){
-    if(a > b){ var t = a; a = b; b = t; }
-    var sc = _cdScan(text), tg = _cdTargets(sc, a, b);
-    if(!tg.length) return { kind: 'none' };
-    var anyOff = false, i;
-    for(i = 0; i < tg.length; i++) if(!_cdLeafIsOn(text, tg[i])) anyOff = true;
-    var target = anyOff ? 'on' : 'off', edits = [];
-    for(i = 0; i < tg.length; i++) edits.push(_cdLeafEdit(text, tg[i], target));
-    var from = edits[0].from, to = edits[edits.length - 1].to, insert = '', cur = from, caret = 0;
-    for(i = 0; i < edits.length; i++){
-      insert += text.slice(cur, edits[i].from) + edits[i].insert;
-      caret = from + insert.length - (edits[i].insert.length - edits[i].caretRel);
-      cur = edits[i].to;
-    }
-    return { kind: 'toggle', target: target, from: from, to: to, insert: insert, caret: caret, count: edits.length };
-  }
-
-  function cdataSpans(text){
-    if(text.indexOf('<![CDATA[') < 0) return [];
-    return _cdScan(text).cdatas;
-  }
-
-  /* Schutz: Trifft die Änderung [from,to) (Ersatztext beliebig) nur TEILE der Klammern eines CDATA-Blocks? Ganz markierter Block, Inhalt und
-     Stellen davor/dahinter sind erlaubt. Reines Einfügen (from === to) darf nicht MITTEN in einer Klammer stehen. */
-  function cdGuardDamaged(spans, from, to){
-    for(var i = 0; i < spans.length; i++){
-      var sp = spans[i], oe = sp.s + 9, cs = sp.e - 3;
-      if(from === to){ if((from > sp.s && from < oe) || (from > cs && from < sp.e)) return true; continue; }
-      if(from < sp.e && to > sp.s){
-        if(from <= sp.s && to >= sp.e) continue;                          /* ganzer Block (inkl. beider Klammern) → bewusstes Löschen */
-        if((from < oe && to > sp.s) || (from < sp.e && to > cs)) return true;
-      }
-    }
-    return false;
-  }
-
-  /* ---------- Button ---------- */
-  function _cdButton(){ return document.getElementById('btnCdataToggle'); }
-  function _cdCreateToggleButton(){
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn small'; b.id = 'btnCdataToggle'; b.setAttribute('aria-pressed', 'false');
-    b.title = t('Tag am Cursor auf CDATA umschalten', 'source.cdataToggleTitle');
-    b.textContent = t('CDATA', 'source.cdataToggle');
-    b.onclick = function(){ cdataToggleAtCursor(); };
-    setTimeout(_cdUpdateState, 0);
-    return b;
-  }
-  function _cdUpdateState(){
-    var b = _cdButton(); if(!b || !sourceText) return;
-    var st = 'none';
-    try {
-      var v = sourceText.value;
-      if(v.length <= 1500000) st = cdataStateAt(v, sourceText.selectionStart || 0, sourceText.selectionEnd || 0);
-    } catch(_){ _reportError('cdata-state', _, {}, 'warn'); }
-    b.setAttribute('aria-pressed', st === 'on' ? 'true' : 'false');
-    b.dataset.state = st;
-  }
-  var _cdStateTimer = 0;
-  function _cdScheduleState(){ clearTimeout(_cdStateTimer); _cdStateTimer = setTimeout(_cdUpdateState, 90); }
-  function _cdFlash(key, de){ var b = _cdButton(); if(b) flashText(b, t(de, key), 1500); }
-
-  function _cdApplyEdit(ed){
-    var st = _monState;
-    _cdInternal = true;
-    try {
-      if(st.active){
-        var mod = st.model, p1 = mod.getPositionAt(ed.from), p2 = mod.getPositionAt(ed.to);
-        st.editor.focus();
-        st.editor.executeEdits('cdata-toggle', [{ range: new st.mon.Range(p1.lineNumber, p1.column, p2.lineNumber, p2.column), text: ed.insert, forceMoveMarkers: true }]);
-        var c = mod.getPositionAt(ed.caret);
-        st.editor.setSelection(new st.mon.Selection(c.lineNumber, c.column, c.lineNumber, c.column));
-        st.editor.revealPositionInCenterIfOutsideViewport(c);
-      } else {
-        sourceText.focus();
-        sourceText.setSelectionRange(ed.from, ed.to);
-        var ok = false;
-        try { ok = document.execCommand('insertText', false, ed.insert); } catch(_){ ok = false; }
-        if(!ok){ sourceText.setRangeText(ed.insert, ed.from, ed.to, 'end'); sourceText.dispatchEvent(new Event('input', { bubbles: true })); }
-        sourceText.setSelectionRange(ed.caret, ed.caret);
-      }
-    } finally { _cdInternal = false; }
-  }
-  function cdataToggleAtCursor(){
-    try {
-      var ed = cdataToggleEdit(sourceText.value, sourceText.selectionStart || 0, sourceText.selectionEnd || 0);
-      if(ed.kind === 'none'){ _cdFlash('source.cdataNone', 'Kein Textfeld'); return; }
-      _cdApplyEdit(ed);
-    } catch(e){ _reportError('cdata-toggle', e, {}, 'warn'); }
-    _cdScheduleState();
-  }
-
-  /* ---------- Monaco: Hinterlegung + Schutz ---------- */
-  function _cdMonDecorate(){
-    var st = _monState, cd = st.cd; if(!st.active || !cd) return;
-    var mod = st.model, mon = st.mon, list = [], i, n = Math.min(cd.spans.length, 3000);
-    var sticky = mon.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges;
-    for(i = 0; i < n; i++){
-      var sp = cd.spans[i], p0 = mod.getPositionAt(sp.s), p1 = mod.getPositionAt(sp.s + 9), p2 = mod.getPositionAt(sp.e - 3), p3 = mod.getPositionAt(sp.e);
-      list.push({ range: new mon.Range(p0.lineNumber, p0.column, p3.lineNumber, p3.column), options: { className: 'pb-cdata-block', stickiness: sticky } });
-      list.push({ range: new mon.Range(p0.lineNumber, p0.column, p1.lineNumber, p1.column), options: { className: 'pb-cdata-delim', inlineClassName: 'pb-cdata-delim-text', stickiness: sticky } });
-      list.push({ range: new mon.Range(p2.lineNumber, p2.column, p3.lineNumber, p3.column), options: { className: 'pb-cdata-delim', inlineClassName: 'pb-cdata-delim-text', stickiness: sticky } });
-    }
-    cd.deco.set(list);
-  }
-  function _cdMonRefresh(){
-    var st = _monState, cd = st.cd; if(!st.active || !cd) return;
-    cd.spans = cdataSpans(st.model.getValue());
-    clearTimeout(cd.timer); cd.timer = setTimeout(_cdMonDecorate, 110);
-  }
-  function _cdMonAttach(){
-    var st = _monState; if(!st.active || st.cd) return;
-    var cd = st.cd = { spans: [], deco: st.editor.createDecorationsCollection([]), timer: 0, undoing: false, subs: [] };
-    _cdMonRefresh();
-    cd.subs.push(st.editor.onDidChangeModelContent(function(e){
-      if(st.applying || _cdInternal || cd.undoing || e.isFlush || e.isUndoing || e.isRedoing){ _cdMonRefresh(); _cdScheduleState(); return; }
-      var dam = false, i;
-      if(cd.spans.length){
-        for(i = 0; i < e.changes.length; i++){
-          var c = e.changes[i];
-          if(cdGuardDamaged(cd.spans, c.rangeOffset, c.rangeOffset + c.rangeLength)){ dam = true; break; }
-        }
-      }
-      if(dam){
-        /* Änderung traf nur einen Teil einer Klammer → nach dem Ereignis zurücknehmen (undo macht genau diese Änderung rückgängig) */
-        cd.undoing = true;
-        setTimeout(function(){ try { st.editor.trigger('cdata-guard', 'undo', null); } catch(_){ _reportError('cdata-guard', _, {}, 'warn'); } setTimeout(function(){ cd.undoing = false; _cdMonRefresh(); }, 0); }, 0);
-        _cdFlash('source.cdataGuard', 'CDATA-Klammer geschützt');
-        return;
-      }
-      _cdMonRefresh(); _cdScheduleState();
-    }));
-  }
-  function _cdMonDetach(){
-    var st = _monState, cd = st.cd; if(!cd) return;
-    try { cd.subs.forEach(function(d){ try { d.dispose(); } catch(_){ /* ignorieren */ } }); cd.deco.clear(); } catch(_){ /* ignorieren */ }
-    clearTimeout(cd.timer); st.cd = null;
-  }
-
-  /* ---------- Textfeld-Fallback: Schutz über beforeinput (Bereich aus Auswahl + inputType) ---------- */
-  if(typeof sourceText !== 'undefined' && sourceText){
-    sourceText.addEventListener('beforeinput', function(e){
-      if(_cdInternal || _monState.active) return;
-      var v = sourceText.value;
-      if(v.indexOf('<![CDATA[') < 0) return;
-      var it = e.inputType || '', a = sourceText.selectionStart, b = sourceText.selectionEnd, from, to;
-      if(it === 'historyUndo' || it === 'historyRedo') return;
-      if(a !== b){ from = a; to = b; }
-      else if(it === 'deleteContentBackward'){ from = a - 1; to = a; }
-      else if(it === 'deleteContentForward'){ from = a; to = a + 1; }
-      else if(/^delete(Word|SoftLine|HardLine)Backward$/.test(it)){ from = a - 1; to = a; }
-      else if(/^delete(Word|SoftLine|HardLine)Forward$/.test(it)){ from = a; to = a + 1; }
-      else if(/^insert/.test(it)){ from = a; to = a; }
-      else return;
-      if(from < 0) from = 0;
-      if(cdGuardDamaged(cdataSpans(v), from, to)){ e.preventDefault(); _cdFlash('source.cdataGuard', 'CDATA-Klammer geschützt'); }
-    }, true);
-    ['keyup', 'mouseup', 'input', 'select', 'focus'].forEach(function(ev){ sourceText.addEventListener(ev, _cdScheduleState); });
-  }
   /* ===== Start ===== */
   readHashState();
   /* Sprache: URL setLanguage, sonst System, Fallback de */

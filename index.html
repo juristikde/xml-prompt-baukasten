@@ -2484,6 +2484,9 @@
    *   BUTTON-REIHENFOLGE-REGEL.
    * Protokoll: Status nur als Punkt; Aktionen nur im Vorschlagsfeld mit
    *   „Ausführen“; Aktionen verändern die Scrollposition nicht.
+   * Fußleisten an Editoren: höchstens zwei Buttons nebeneinander
+   *   (XML: Übernehmen, Kopieren). Weitere Aktionen in die Kopfleiste.
+   * Meldungen: nie alert()/confirm(), sondern showNotice()/showConfirm().
    * Abstände und Farben nur über die Tokens in :root.
    */
   .btn {
@@ -3389,16 +3392,21 @@
     .options-menu .opt-item.source-collapse-only-wrap { display: none; }
     /* Jeder Button kommt raus, sobald ER passt (nicht pauschal):
        Umbruch braucht mehr Breite als Suchen. */
-    @container (max-width: 520px) {
+    @container (max-width: 415px) {
       .source-collapse-hide-wrap { display: none; }
       .options-menu .opt-item.source-collapse-only-wrap { display: block; }
     }
-    @container (max-width: 450px) {
+    @container (max-width: 500px) {
       .source-collapse-hide-find { display: none; }
       .options-menu .opt-item.source-collapse-only-find { display: block; }
     }
     /* Stufe 2: Gesamt/CDATA haben Prioritaet und kollabieren erst bei
        wirklich schmaler Spalte (Buttons brauchen ~370px). */
+    .options-menu .opt-item.source-collapse-only-export { display: none; }
+    @container (max-width: 575px) {
+      .source-collapse-hide-export { display: none; }
+      .options-menu .opt-item.source-collapse-only-export { display: block; }
+    }
     .options-menu .opt-item.source-collapse-only { display: none; }
     @container (max-width: 380px) {
       .source-collapse-hide-2 { display: none; }
@@ -4980,6 +4988,10 @@
     .layout.xml-split .detail-heading-row .detail-tools { flex-basis: 100%; justify-content: flex-end; }
   }
 
+  /* XML-Kopfleiste knapper, damit „Umbruch“ sichtbar bleibt. Priorität beim
+     Einklappen (zuerst weg): Export, Suchen, Umbruch, CDATA/Gesamt. */
+  #sourceHeadTools .btn.small { padding: 0 var(--space-2); }
+
   /* Protokoll: Anpassung an Bildschirmgrößen */
   #protocolPanel .protocol-actions { flex-wrap: wrap; }
   #protocolPanel .protocol-actions .btn { flex: 1 1 auto; width: auto; max-width: none; }
@@ -5994,6 +6006,9 @@
     flex: 1;
   }
 
+  .confirm-actions .btn[hidden] { display: none; }
+  #confirmPanel .confirm-actions .btn { max-width: none; }
+
   /*
    * BUTTON-REIHENFOLGE-REGEL (gilt für ALLE Fenster-Menü-Designs)
    * ----------------------------------------------------------------
@@ -6222,10 +6237,10 @@
   <!-- ===== Mobile Fokus-Editor (Vollbild-Editor-Modus) ===== -->
   <div id="focusEditorOverlay" class="focus-editor-overlay" aria-hidden="true">
     <div class="focus-editor-head">
-      <button type="button" class="btn small icon-only" id="btnFocusEditorBack" aria-label="Zurück" data-i18n-aria="focusEditor.back">‹</button>
+      <button type="button" class="btn small icon-only" id="btnFocusEditorBack" aria-label="Zurück" data-i18n-aria="focusEditor.back" title="Zurück">‹</button>
       <div class="focus-editor-tools">
-        <button type="button" class="btn small icon-only" id="btnFocusEditorUndo" aria-label="Rückgängig" data-i18n-aria="focusEditor.undo" disabled>↶</button>
-        <button type="button" class="btn small icon-only" id="btnFocusEditorRedo" aria-label="Wiederholen" data-i18n-aria="focusEditor.redo" disabled>↷</button>
+        <button type="button" class="btn small icon-only" id="btnFocusEditorUndo" aria-label="Rückgängig" data-i18n-aria="focusEditor.undo" disabled title="Rückgängig">↶</button>
+        <button type="button" class="btn small icon-only" id="btnFocusEditorRedo" aria-label="Wiederholen" data-i18n-aria="focusEditor.redo" disabled title="Wiederholen">↷</button>
         <button type="button" class="btn small" id="btnFocusEditorCdata" aria-pressed="false" hidden data-i18n="source.cdataToggle" data-i18n-title="source.cdataToggleTitle" title="Tag am Cursor auf CDATA umschalten">CDATA</button>
         <div class="options-wrap" id="focusEditorOptionsWrap">
           <button type="button" class="btn small" id="btnFocusEditorOptions" aria-haspopup="true" aria-expanded="false" data-i18n="focusEditor.options">Optionen</button>
@@ -6348,9 +6363,6 @@
                   <button type="button" class="opt-item" id="optSourceFind" role="menuitem" data-i18n="source.find">Suchen</button>
                   <button type="button" class="opt-item" id="optSourceWrap" role="menuitem" data-i18n="source.wrapOff">Umbruch aus</button>
                   <button type="button" class="opt-item" id="optSourceHighlight" role="menuitem" data-i18n="source.highlightOn">Syntax an</button>
-                  <div class="opt-sep"></div>
-                  <button type="button" class="opt-item" id="optSourceExportJson" role="menuitem" data-i18n="phase3.exportJson">Export JSON</button>
-                  <button type="button" class="opt-item" id="optSourceExportMd" role="menuitem" data-i18n="phase3.exportMd">Export Markdown</button>
                 </div>
               </div>
             </div>
@@ -7067,9 +7079,9 @@
     'settings.showCharacterCountText': { de: 'Textzeichenanzahl anzeigen', en: 'Show text character count' },
     'settings.xmlCodeLineWrap': { de: 'XML-Zeilenumbruch', en: 'XML line wrap' },
     'settings.xmlSplitView': { de: 'XML Split View (Desktop)', en: 'XML split view (desktop)' },
-    'source.splitView': { de: 'Split View', en: 'Split View' },
+    'source.splitView': { de: 'Geteilt', en: 'Split View' },
     'source.splitViewTitle': { de: 'XML und aktuelles Textfeld nebeneinander anzeigen', en: 'Show XML and current text field side by side' },
-    'source.fullView': { de: 'Full View', en: 'Full View' },
+    'source.fullView': { de: 'Vollansicht', en: 'Full View' },
     'source.fullViewTitle': { de: 'XML in voller Breite anzeigen', en: 'Show XML at full width' },
     'source.gesamtDirty': { de: 'XML-Änderungen erst übernehmen, dann Gesamt-Config öffnen.', en: 'Apply XML changes first, then open the overall config.' },
     'settings.tabBarShown': { de: 'Tab-Leiste anzeigen', en: 'Show tab bar' },
@@ -8491,11 +8503,11 @@
     const split = document.getElementById('splitBody');
     const detailCol = document.getElementById('detailCol');
     if(!split || !detailCol) return;
-    const fraction = _isSmall ? 0.53 : 0.52;
+    const fraction = 0.32; /* Editor-Sheet bekommt rund zwei Drittel */
     const layoutRect = layout.getBoundingClientRect();
     const splitRect = split.getBoundingClientRect();
     if(splitRect.height < 40) return;
-    const outlineH = Math.max(80, Math.round(splitRect.height * fraction));
+    const outlineH = Math.max(150, Math.round(splitRect.height * fraction));
     const top = Math.round(splitRect.top + outlineH);
     const left = Math.round(layoutRect.left);
     const width = Math.round(layoutRect.width);
@@ -8817,7 +8829,52 @@
   ];
   /* Feste Hash-Reihenfolge (Persistenz/Links bleiben stabil). Registry-Keys
      ohne Eintrag hier werden hinten angehängt. */
-  const HASH_ORDER = ['setLanguage','tabBarShown','tabBarLocation','showCharacterCountResult','showCharacterCountText','xmlCodeLineWrap','detailTextLineWrap','detailMonaco','xmlSplitView','protocolThreshold','displayedAmountbuttonC','buttonC1','buttonC2','buttonC3','buttonC4','buttonC5','buttonC6','warnBrowserTabClose','warnPromptTabClose','warnPromptTabReset','warnPromptEntryDelete','warnBeforePastingText','warnPastingTextThreshold','persistDrafts','hideFilterOnMobile','migrateLastChild','autoCdata','performanceMode','hugeMode','schemaStrict','persistSchema','syntaxHighlight','outlineFilterMode','outlineFilterSearchContent'];
+  const HASH_ORDER = ['setLanguage','tabBarShown','tabBarLocation','showCharacterCountResult','showCharacterCountText','xmlCodeLineWrap','detailTextLineWrap','detailMonaco','xmlSplitView','protocolThreshold','displayedAmountbuttonC','buttonC1','buttonC2','buttonC3','buttonC4','buttonC5','buttonC6','warnBrowserTabClose','warnPromptTabClose','warnPromptTabReset','warnPromptEntryDelete','warnBeforePastingText','warnPastingTextThreshold','persistDrafts','hideFilterOnMobile','migrateLastChild','autoCdata','performanceMode','hugeMode','schemaStrict','persistSchema','syntaxHighlight','exportFormat','outlineFilterMode','outlineFilterSearchContent'];
+
+  /* Export: ein Button, Format-Menü, zuletzt gewähltes Format in #exportFormat */
+  const EXPORT_FORMATS = {
+    xml:  { label: 'XML (.xml)', mime: 'application/xml' },
+    txt:  { label: 'Text (.txt)', mime: 'text/plain' },
+    md:   { label: 'Markdown (.md)', mime: 'text/markdown' },
+    json: { label: 'JSON (.json)', mime: 'application/json' }
+  };
+  var exportFormat = 'xml';
+
+  function exportAs(format){
+    exportFormat = format;
+    writeHashState();
+    const tabTitle = (getActiveTab() || {}).title || 'prompt';
+    const name = (sourceGesamtMode ? 'gesamt' : tabTitle).replace(/[^\p{L}\p{N}_\-]+/gu, '_').slice(0, 40);
+    let text;
+    if(format === 'md') text = '# ' + tabTitle + '\n\n' + exportTreeAsMarkdown(S.tree);
+    else if(format === 'json') text = exportTreeAsJson(S.tree);
+    else text = getEditorValue(sourceText);
+    downloadTextFile(name + '.' + format, text, EXPORT_FORMATS[format].mime + ';charset=utf-8');
+  }
+
+  function openExportMenu(anchor){
+    let menu = document.getElementById('exportMenu');
+    if(!menu){
+      menu = document.createElement('div');
+      menu.className = 'options-menu';
+      menu.id = 'exportMenu';
+      menu.setAttribute('role', 'menu');
+      document.body.appendChild(menu);
+    }
+    menu.innerHTML = '';
+    /* Gesamt-Config gibt es nur als XML-Text */
+    (sourceGesamtMode ? ['xml','txt'] : ['xml','txt','md','json']).forEach(key => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'opt-item';
+      item.setAttribute('role', 'menuitemradio');
+      item.setAttribute('aria-checked', key === exportFormat ? 'true' : 'false');
+      item.textContent = (key === exportFormat ? '✓ ' : '\u2007\u2009') + EXPORT_FORMATS[key].label;
+      item.onclick = ev => { ev.stopPropagation(); closeOptionsMenu(); exportAs(key); };
+      menu.appendChild(item);
+    });
+    openToolsOptionsMenu(anchor, menu);
+  }
 
   function readHashState(){
     const params = parseHashParams();
@@ -8896,6 +8953,7 @@
     } else {
       performanceMode = 'auto';
     }
+    exportFormat = EXPORT_FORMATS[params.exportFormat] ? params.exportFormat : 'xml';
     /* §OUTLINE-FILTER-TOGGLE: Filter-Modi als Hash-Parameter persistieren */
     if(Object.prototype.hasOwnProperty.call(params, 'outlineFilterMode')){
       const v = String(params.outlineFilterMode || '').trim();
@@ -8916,6 +8974,7 @@
       displayedAmountbuttonC: displayedAmountbuttonC,
       warnPastingTextThreshold: warnPastingTextThreshold,
       performanceMode: performanceMode,
+      exportFormat: exportFormat,
       outlineFilterMode: outlineFilterMode.size > 0 ? Array.from(outlineFilterMode).join(',') : ''
     };
     for(let i = 0; i < CUSTOM_SLOT_MAX; i++){
@@ -11253,6 +11312,8 @@
     if(panelBtn) panelBtn.setAttribute('aria-expanded', 'false');
     const srcBtn = document.getElementById('btnSourceOptions');
     if(srcBtn) srcBtn.setAttribute('aria-expanded', 'false');
+    const expBtn = document.getElementById('btnExport');
+    if(expBtn) expBtn.setAttribute('aria-expanded', 'false');
     const warnBtn = document.getElementById('btnWarnings');
     if(warnBtn) warnBtn.setAttribute('aria-expanded', 'false');
     const feOptBtn = document.getElementById('btnFocusEditorOptions');
@@ -11359,7 +11420,7 @@
         }
         if(!isMobileLayout()) try { ta.focus(); } catch(_){ _reportError('catch', _); }
         closeAllWikiMenus();
-      }catch(err){ alert(t('Fehler: ', 'protocol.errorPrefix')+err.message); }
+      }catch(err){ showNotice(t('Fehler: ', 'protocol.errorPrefix')+err.message); }
       finally{ mainBtn.disabled = false; mainBtn.innerHTML = t('+ WikiText', 'detail.wikiText'); }
     }
 
@@ -17467,7 +17528,7 @@
   document.addEventListener('click', e => {
     if(!e.target.closest || !e.target.closest('#btnSourceOptions')) return;
     [['btnCdataToggle','optSourceCdata'], ['btnGesamtConfig','optSourceGesamt'],
-     ['btnFindSource','optSourceFind'], ['btnToggleWrap','optSourceWrap']].forEach(pair => {
+     ['btnFindSource','optSourceFind'], ['btnToggleWrap','optSourceWrap'], ['btnExport','optSourceExport'], ['btnExport','optSourceExportSep']].forEach(pair => {
       const btn = document.getElementById(pair[0]);
       const item = document.getElementById(pair[1]);
       if(btn && item) item.style.display = btn.getClientRects().length ? 'none' : 'block';
@@ -17499,7 +17560,7 @@
       btnSplit.title = xmlSplitView
         ? t('XML in voller Breite anzeigen', 'source.fullViewTitle')
         : t('XML und aktuelles Textfeld nebeneinander anzeigen', 'source.splitViewTitle');
-      btnSplit.textContent = xmlSplitView ? t('Full View', 'source.fullView') : t('Split View', 'source.splitView');
+      btnSplit.textContent = xmlSplitView ? t('Vollansicht', 'source.fullView') : t('Geteilt', 'source.splitView');
       btnSplit.onclick = () => {
         xmlSplitView = !xmlSplitView;
         writeHashState();
@@ -17603,29 +17664,26 @@
         writeHashState();
         applySyntaxHighlight();
       };
-      const sep = document.createElement('div');
-      sep.className = 'opt-sep';
-      menu.appendChild(sep);
-      const optExportJson = mkItem('optSourceExportJson', t('Export JSON', 'phase3.exportJson'));
-      optExportJson.onclick = e => {
-        e.stopPropagation();
-        closeOptionsMenu();
-        if(e && e.shiftKey) exportActiveAsJsonFile();
-        else copyExportText(exportTreeAsJson(S.tree));
-      };
-      const optExportMd = mkItem('optSourceExportMd', t('Export Markdown', 'phase3.exportMd'));
-      optExportMd.onclick = e => {
-        e.stopPropagation();
-        closeOptionsMenu();
-        if(e && e.shiftKey) exportActiveAsMarkdownFile();
-        else copyExportText('# Prompt\n\n' + exportTreeAsMarkdown(S.tree));
-      };
       btnOptions.onclick = e => {
         e.stopPropagation();
         openToolsOptionsMenu(btnOptions, menu);
       };
       optionsWrap.appendChild(btnOptions);
       optionsWrap.appendChild(menu);
+      const btnExport = mkExportButton();
+      btnExport.classList.add('source-collapse-hide-export');
+      tools.appendChild(btnExport);
+      const exportSep = document.createElement('div');
+      exportSep.className = 'opt-sep';
+      exportSep.id = 'optSourceExportSep';
+      menu.appendChild(exportSep);
+      const optExport = mkItem('optSourceExport', 'Export');
+      optExport.classList.add('source-collapse-only-export');
+      optExport.onclick = e => {
+        e.stopPropagation();
+        closeOptionsMenu();
+        openExportMenu(btnOptions);
+      };
       tools.appendChild(optionsWrap);
     } else {
       /* Mobile: nur Gesamt-Config Toggle-Button (kein Options-Menü).
@@ -17638,7 +17696,19 @@
       btnGesamt.textContent = sourceGesamtMode ? t('Tab-XML', 'source.tabXml') : t('Gesamt', 'source.gesamt');
       btnGesamt.onclick = () => toggleGesamtMode();
       tools.appendChild(btnGesamt);
+      tools.appendChild(mkExportButton());
     }
+  }
+
+  function mkExportButton(){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn small';
+    b.id = 'btnExport';
+    b.textContent = 'Export';
+    b.setAttribute('aria-haspopup', 'true');
+    b.onclick = e => { e.stopPropagation(); openExportMenu(b); };
+    return b;
   }
 
   /* ===== Drag & Drop ===== */
@@ -20183,7 +20253,7 @@
             }
             closeOptionsMenu();
           } catch(err) {
-            alert(t('Fehler: ', 'protocol.errorPrefix') + err.message);
+            showNotice(t('Fehler: ', 'protocol.errorPrefix') + err.message);
           } finally {
             optWiki.disabled = false;
             optWiki.textContent = prevText;
@@ -22597,12 +22667,25 @@
 
   /* ===== showConfirm: Bestätigungs-Dialog statt native confirm() ===== */
   let confirmCallback = null;
+  /* Hinweis statt native alert(): gleiches Fenster, nur ein Button */
+  function showNotice(message){
+    showConfirm(message, null);
+    const cancel = document.getElementById('btnConfirmCancel');
+    const ok = document.getElementById('btnConfirmOk');
+    if(cancel) cancel.hidden = true;
+    if(ok) ok.textContent = t('OK', 'confirm.noticeOk');
+  }
+
   function showConfirm(message, onConfirm){
     const panel = document.getElementById('confirmPanel');
     const overlay = document.getElementById('confirmOverlay');
     const msg = document.getElementById('confirmMessage');
     if(!panel || !overlay || !msg) return;
     msg.textContent = message;
+    const cancelBtn = document.getElementById('btnConfirmCancel');
+    const confirmBtn = document.getElementById('btnConfirmOk');
+    if(cancelBtn) cancelBtn.hidden = false;
+    if(confirmBtn) confirmBtn.textContent = t('Bestätigen', 'confirm.ok');
     confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
     overlay.hidden = false;
     overlay.classList.add('open');
@@ -24643,7 +24726,7 @@
         }
         closeOptionsMenu();
       } catch(err) {
-        alert(t('Fehler: ', 'protocol.errorPrefix') + err.message);
+        showNotice(t('Fehler: ', 'protocol.errorPrefix') + err.message);
       } finally {
         optWiki.disabled = false;
         optWiki.textContent = prevText;
@@ -25057,28 +25140,6 @@
     }
     return roots;
   }
-  function _exportMarkdownFromFlat(snap){
-    let out = '';
-    const n = snap.n;
-    const tags = snap.tags, texts = snap.texts;
-    const kinds = snap.kinds, depths = snap.depths, childCounts = snap.childCounts;
-    for(let i = 0; i < n; i++){
-      const d = depths[i] | 0;
-      const pad = '  '.repeat(d);
-      if(kinds[i] === 1){
-        out += pad + '> ' + (texts[i] || '').trim() + '\n';
-        continue;
-      }
-      const tag = tags[i] || 'element';
-      const text = (texts[i] || '').trim();
-      const hasKids = (childCounts[i] | 0) > 0;
-      out += pad + '- **' + tag + '**';
-      if(text && !hasKids) out += ': ' + text.replace(/\n/g, ' ');
-      else if(text) out += ' — ' + text.split('\n')[0].slice(0, 80);
-      out += '\n';
-    }
-    return out;
-  }
   function treeToJsonNodes(nodes){
     try {
       const root = nodes || (typeof S !== 'undefined' && S ? S.tree : null);
@@ -25098,30 +25159,29 @@
   function exportTreeAsJson(nodes){
     return JSON.stringify({ prompt: treeToJsonNodes(nodes || S.tree) }, null, 2);
   }
+  /* Verlustfrei: Text wird nie gekürzt. Mehrzeiliges oder Text mit
+     Markdown-/XML-Zeichen steht unverändert in einem Codeblock. */
   function exportTreeAsMarkdown(nodes, depth){
-    try {
-      if((depth == null || depth === 0) && nodes && nodes.length){
-        const snap = flatCoreSnapshotFor(nodes);
-        if(snap && snap.n > 0) return _exportMarkdownFromFlat(snap);
-      }
-      if((depth == null || depth === 0) && !nodes && typeof S !== 'undefined' && S && S.tree && S.tree.length){
-        const snap = flatCoreSnapshot();
-        if(snap && snap.n > 0) return _exportMarkdownFromFlat(snap);
-      }
-    } catch(_){ _reportError('catch', _); }
     depth = depth || 0;
+    const pad = '  '.repeat(depth);
     let out = '';
-    (nodes || []).forEach(n => {
-      if(n.kind === 'comment'){
-        out += '  '.repeat(depth) + '> ' + (n.text || '').trim() + '\n';
-        return;
+    (nodes || S.tree || []).forEach(n => {
+      const text = n.text || '';
+      const inline = text === text.trim() && !/[\r\n<>`*_\[\]#|\\&~]/.test(text);
+      out += pad + '- ' + (n.kind === 'comment' ? '*Kommentar*' : '**' + (n.tag || 'element') + '**');
+      if(text && inline) out += ': ' + text + '\n';
+      else {
+        out += '\n';
+        if(text){
+          /* Zaun länger als jede Backtick-Folge im Text */
+          const longest = (text.match(/`+/g) || []).reduce((m, x) => Math.max(m, x.length), 2);
+          const fence = '`'.repeat(longest + 1);
+          const inner = pad + '  ';
+          out += '\n' + inner + fence + '\n'
+            + text.split('\n').map(line => inner + line).join('\n') + '\n'
+            + inner + fence + '\n\n';
+        }
       }
-      const tag = n.tag || 'element';
-      const text = (n.text || '').trim();
-      out += '  '.repeat(depth) + '- **' + tag + '**';
-      if(text && !(n.children && n.children.length)) out += ': ' + text.replace(/\n/g, ' ');
-      else if(text) out += ' — ' + text.split('\n')[0].slice(0, 80);
-      out += '\n';
       if(n.children && n.children.length) out += exportTreeAsMarkdown(n.children, depth + 1);
     });
     return out;
@@ -26734,7 +26794,7 @@
   function applyXmlSplitView(){
     var btn = document.getElementById('btnXmlSplitView');
     if(btn){
-      btn.textContent = xmlSplitView ? t('Full View', 'source.fullView') : t('Split View', 'source.splitView');
+      btn.textContent = xmlSplitView ? t('Vollansicht', 'source.fullView') : t('Geteilt', 'source.splitView');
       btn.title = xmlSplitView
         ? t('XML in voller Breite anzeigen', 'source.fullViewTitle')
         : t('XML und aktuelles Textfeld nebeneinander anzeigen', 'source.splitViewTitle');

@@ -8829,20 +8829,17 @@
   ];
   /* Feste Hash-Reihenfolge (Persistenz/Links bleiben stabil). Registry-Keys
      ohne Eintrag hier werden hinten angehängt. */
-  const HASH_ORDER = ['setLanguage','tabBarShown','tabBarLocation','showCharacterCountResult','showCharacterCountText','xmlCodeLineWrap','detailTextLineWrap','detailMonaco','xmlSplitView','protocolThreshold','displayedAmountbuttonC','buttonC1','buttonC2','buttonC3','buttonC4','buttonC5','buttonC6','warnBrowserTabClose','warnPromptTabClose','warnPromptTabReset','warnPromptEntryDelete','warnBeforePastingText','warnPastingTextThreshold','persistDrafts','hideFilterOnMobile','migrateLastChild','autoCdata','performanceMode','hugeMode','schemaStrict','persistSchema','syntaxHighlight','exportFormat','outlineFilterMode','outlineFilterSearchContent'];
+  const HASH_ORDER = ['setLanguage','tabBarShown','tabBarLocation','showCharacterCountResult','showCharacterCountText','xmlCodeLineWrap','detailTextLineWrap','detailMonaco','xmlSplitView','protocolThreshold','displayedAmountbuttonC','buttonC1','buttonC2','buttonC3','buttonC4','buttonC5','buttonC6','warnBrowserTabClose','warnPromptTabClose','warnPromptTabReset','warnPromptEntryDelete','warnBeforePastingText','warnPastingTextThreshold','persistDrafts','hideFilterOnMobile','migrateLastChild','autoCdata','performanceMode','hugeMode','schemaStrict','persistSchema','syntaxHighlight','outlineFilterMode','outlineFilterSearchContent'];
 
-  /* Export: ein Button, Format-Menü, zuletzt gewähltes Format in #exportFormat */
+  /* Export: ein Button, Format-Menü, ohne gemerkte Auswahl */
   const EXPORT_FORMATS = {
     xml:  { label: 'XML (.xml)', mime: 'application/xml' },
     txt:  { label: 'Text (.txt)', mime: 'text/plain' },
     md:   { label: 'Markdown (.md)', mime: 'text/markdown' },
     json: { label: 'JSON (.json)', mime: 'application/json' }
   };
-  var exportFormat = 'xml';
 
   function exportAs(format){
-    exportFormat = format;
-    writeHashState();
     const tabTitle = (getActiveTab() || {}).title || 'prompt';
     const name = (sourceGesamtMode ? 'gesamt' : tabTitle).replace(/[^\p{L}\p{N}_\-]+/gu, '_').slice(0, 40);
     let text;
@@ -8867,9 +8864,8 @@
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'opt-item';
-      item.setAttribute('role', 'menuitemradio');
-      item.setAttribute('aria-checked', key === exportFormat ? 'true' : 'false');
-      item.textContent = (key === exportFormat ? '✓ ' : '\u2007\u2009') + EXPORT_FORMATS[key].label;
+      item.setAttribute('role', 'menuitem');
+      item.textContent = EXPORT_FORMATS[key].label;
       item.onclick = ev => { ev.stopPropagation(); closeOptionsMenu(); exportAs(key); };
       menu.appendChild(item);
     });
@@ -8953,7 +8949,6 @@
     } else {
       performanceMode = 'auto';
     }
-    exportFormat = EXPORT_FORMATS[params.exportFormat] ? params.exportFormat : 'xml';
     /* §OUTLINE-FILTER-TOGGLE: Filter-Modi als Hash-Parameter persistieren */
     if(Object.prototype.hasOwnProperty.call(params, 'outlineFilterMode')){
       const v = String(params.outlineFilterMode || '').trim();
@@ -8974,7 +8969,6 @@
       displayedAmountbuttonC: displayedAmountbuttonC,
       warnPastingTextThreshold: warnPastingTextThreshold,
       performanceMode: performanceMode,
-      exportFormat: exportFormat,
       outlineFilterMode: outlineFilterMode.size > 0 ? Array.from(outlineFilterMode).join(',') : ''
     };
     for(let i = 0; i < CUSTOM_SLOT_MAX; i++){
